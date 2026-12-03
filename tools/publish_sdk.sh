@@ -38,7 +38,7 @@ assert_tag() {
 
 find_release() {
   gh api --paginate --slurp "$root/releases?per_page=100" |
-    jq -ce --arg tag "$tag" \
+    jq -c --arg tag "$tag" \
       '[.[][] | select(.tag_name == $tag)] |
        if length > 1 then error("Duplicate releases for the tag") else .[0] end'
 }
@@ -48,7 +48,7 @@ if [[ "$json" == null ]]; then
   assert_tag optional
   jq -n --arg tag "$tag" --arg sha "$GITHUB_SHA" \
     --arg name "WithLand Core SDK — build ${GITHUB_SHA:0:12}" \
-    --arg body "Preliminary developer SDK for commit `$GITHUB_SHA`. Includes static libraries, headers, CMake package files and licenses for Linux x86_64, macOS Universal and Windows x64. These are development packages, not a playable game. Verify downloads against `SHA256SUMS.txt`." \
+    --arg body "Preliminary developer SDK for commit $GITHUB_SHA. Includes static libraries, headers, CMake package files and licenses for Linux x86_64, macOS Universal and Windows x64. These are development packages, not a playable game. Verify downloads against SHA256SUMS.txt." \
     '{tag_name:$tag,target_commitish:$sha,name:$name,body:$body,
       draft:true,prerelease:true,make_latest:"false"}' |
     gh api --method POST "$root/releases" --input - >/dev/null
@@ -60,7 +60,7 @@ jq -e --arg tag "$tag" '.tag_name == $tag and .prerelease == true' <<<"$json" >/
 
 asset_json() { gh api --paginate --slurp "$root/releases/$id/assets?per_page=100" | jq -ce 'flatten'; }
 asset_for() {
-  jq -ce --arg name "$1" '[.[] | select(.name == $name)] |
+  jq -c --arg name "$1" '[.[] | select(.name == $name)] |
     if length > 1 then error("Duplicate release asset") else .[0] end' <<<"$assets"
 }
 
