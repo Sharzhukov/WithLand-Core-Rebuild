@@ -28,7 +28,10 @@ int main() {
         return 1;
     }
     std::cout << col.GetName() << std::endl;
-    std::cout << static_cast<int>(col.GetProfession()) << std::endl;
+    if (col.GetProfession() != withland::components::profession::Warrior) {
+        std::cerr << "Unexpected default profession.\n";
+        return 1;
+    }
     if (withland::components::male_names_colonist.empty() ||
         withland::components::female_names_colonist.empty()) {
         std::cerr << "Colonist name lists must be defined and nonempty.\n";
