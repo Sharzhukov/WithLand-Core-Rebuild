@@ -1,117 +1,33 @@
-# Withland-Core-Rebuild
+# WithLand Core Rebuild
 
-[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17)
-[![CMake](https://img.shields.io/badge/CMake-3.21%2B-green.svg)](https://cmake.org/)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)](#-build)
-[![License](https://img.shields.io/badge/license-GPL--3.0-yellow.svg)](LICENSE)
+Новая реализация ядра WithLand на C++17. Сейчас есть базовый класс колониста и типы его состояния, библиотека CMake, демонстрационное приложение, песочница и простой тест запуска модели. Симуляция колонии, сохранения и графический интерфейс пока не реализованы в этом репозитории.
 
-> **WithLand** - Behind every survivor is a choice: the land remembers those who stayed.
-> **Withland-Core-Rebuild** is its domain core, rewritten from scratch in pure C++17 — with a focus on clean architecture, testability, and separation of concerns.
+## Сборка
 
-The core handles colonists, resources, events, marriages, diseases, and daily simulation ticks. UI (console and raylib-based) lives in separate layers and depends on the core, not the other way around.
+Понадобятся CMake **3.25+**, компилятор с поддержкой C++17 и Ninja для пресетов. На Windows запускай команды из терминала Visual Studio с настроенным MSVC.
 
----
-
-## ✨ Features
-
-- **Domain logic** — `Colonist`, `Colony`, `Wedding`, `Event`, `Profession`
-- **Deterministic simulation** — one tick = one in-game day
-- **Layered architecture** — core has zero dependencies on UI or file I/O
-- **RAII-first** — no raw owning pointers, no manual `new`/`delete`
-- **Cross-platform** — Windows, macOS, Linux
-
-> 🚧 Tests, presets and CI are being set up. See [Roadmap](#-roadmap).
-
----
-
-## 📁 Project structure
-
-```
-Withland-Core-Rebuild/
-├── include/withland/
-│   ├── common/          # common types, utilities, helpers
-│   └── core/            # domain logic (Colony, Colonist, Event, ...)
-├── src/                 # implementations of the core
-├── app/                 # application entry point (withland)
-├── sandbox/             # manual debugging executable
-├── tests/               # automated tests (CTest)
-├── docs/                # documentation (Doxygen)
-├── CMakeLists.txt       # root CMake
-└── LICENSE              # GPL-3.0
+```sh
+cmake --list-presets
+cmake --preset linux-debug
+cmake --build --preset linux-debug
+ctest --preset linux-debug --no-tests=error
 ```
 
----
+На macOS используй `macos-debug`, на Windows — `windows-debug` вместо `linux-debug`. Приложение с именем `withland` и песочница собираются в `build/<preset>/bin/`. Приложение пока только запускается и завершает работу.
 
-## 🛠 Requirements
+Сборка без Ninja и пресетов тоже возможна:
 
-| Tool | Minimum version | Notes |
-|---|---|---|
-| CMake | **3.21** | Required for `CMakePresets.json` v3 (when added) |
-| C++ compiler | MSVC 2019+, Clang 12+, GCC 9+ | C++17 required |
-| Ninja | 1.11+ | *Recommended* |
-| Git | any | For cloning |
-
----
-
-## 🚀 Build
-
-```bash
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build
+cmake --build build --config Debug --parallel
+ctest --test-dir build -C Debug --output-on-failure --no-tests=error
 ```
 
-Once `CMakePresets.json` lands, this will be replaced with presets (`cmake --preset linux-debug` etc.).
+## Структура
 
----
+- `include/withland/`: публичные заголовки ядра.
+- `src/`: реализация библиотеки.
+- `app/` и `sandbox/`: демонстрация и ручная проверка.
+- `tests/`: дымовой тест конструктора колониста через CTest.
 
-## 🧪 Tests
-
-> 🚧 Coming soon.
-
-When ready, tests will run via:
-
-```bash
-ctest --test-dir build --output-on-failure
-```
-
----
-
-## 🗺 Roadmap
-
-- [x] Base classes: `Colonist`, `Colony`, `Event`, `Wedding`
-- [x] CMake build
-- [ ] CTest integration
-- [ ] CMake presets (`windows/macos/linux`)
-- [ ] Event system (weighted random events)
-- [ ] Save / load (binary + JSON)
-- [ ] `SimulationEngine` — explicit tick pipeline
-- [ ] Multithreaded simulation tick
-- [ ] Console UI
-- [ ] raylib GUI (`WithLand` app)
-- [ ] CI/CD on GitHub Actions (all 3 platforms)
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome.
-
-- Fork → feature branch → Pull Request.
-- Commit style: [Conventional Commits](https://www.conventionalcommits.org/).
-- Code style: `.clang-format` (LLVM-based) — will be added alongside CI.
-
----
-
-## 📄 License
-
-**GNU General Public License v3.0** — see [LICENSE](LICENSE).
-
-```
-Copyright (C) 2026 Alexander Sharzhukov
-```
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-
----
-
-**Author:** Alexander Sharzhukov · [sharzhukov.com](https://sharzhukov.com) · [GitHub](https://github.com/Sharzhukov)
+Лицензия: [GNU GPL v3](LICENSE). Автор: [Alexander Sharzhukov](https://github.com/Sharzhukov).
