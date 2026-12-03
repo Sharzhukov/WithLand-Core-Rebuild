@@ -37,8 +37,8 @@ assert_tag() {
 }
 
 find_release() {
-  gh api --paginate --slurp "$root/releases?per_page=100" |
-    jq -c --arg tag "$tag" \
+  gh api --paginate "$root/releases?per_page=100" |
+    jq -cs --arg tag "$tag" \
       '[.[][] | select(.tag_name == $tag)] |
        if length > 1 then error("Duplicate releases for the tag") else .[0] end'
 }
@@ -58,7 +58,7 @@ id=$(jq -er '.id | select(type == "number")' <<<"$json")
 jq -e --arg tag "$tag" '.tag_name == $tag and .prerelease == true' <<<"$json" >/dev/null ||
   fail "Existing release is not the expected preliminary release; leaving it untouched."
 
-asset_json() { gh api --paginate --slurp "$root/releases/$id/assets?per_page=100" | jq -ce 'flatten'; }
+asset_json() { gh api --paginate "$root/releases/$id/assets?per_page=100" | jq -ces 'flatten'; }
 asset_for() {
   jq -c --arg name "$1" '[.[] | select(.name == $name)] |
     if length > 1 then error("Duplicate release asset") else .[0] end' <<<"$assets"
