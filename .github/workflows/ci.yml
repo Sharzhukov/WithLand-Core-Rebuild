@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: withland-core-ci-${{ github.event.pull_request.number || github.sha }}
+  group: withland-core-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -86,7 +86,7 @@ jobs:
 
   publish:
     name: Publish preliminary SDK
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Sharzhukov/WithLand-Core-Rebuild'
     needs: required
     runs-on: ubuntu-24.04
     timeout-minutes: 10

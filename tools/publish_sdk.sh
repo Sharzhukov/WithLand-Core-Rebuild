@@ -7,7 +7,8 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF:-}" == refs/heads/main ]] ||
   fail "Automatic preliminary releases only run for pushes to main."
 [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || fail "Invalid commit SHA."
-[[ "${GH_REPO:-}" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$ ]] || fail "Invalid repository."
+[[ "${GH_REPO:-}" == Sharzhukov/WithLand-Core-Rebuild ]] ||
+  fail "Automatic preliminary releases run only for Sharzhukov/WithLand-Core-Rebuild."
 : "${GH_TOKEN:?GitHub token needed}"
 cd -- "${1:?release asset directory needed}"
 
