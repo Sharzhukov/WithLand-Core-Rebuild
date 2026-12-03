@@ -76,9 +76,9 @@ namespace withland {
             COUNT
         };
 
-        const std::vector<std::string> male_names_colonist;
+        extern const std::vector<std::string> male_names_colonist;
 
-        const std::vector<std::string> female_names_colonist;
+        extern const std::vector<std::string> female_names_colonist;
     }
 }
 
