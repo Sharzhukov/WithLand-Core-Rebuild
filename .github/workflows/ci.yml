@@ -1,4 +1,4 @@
-name: Linux CI
+name: WithLand Core CI
 
 on:
   pull_request:
@@ -16,13 +16,69 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test (Linux)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    name: Build, test and package (${{ matrix.label }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux
+            runner: ubuntu-24.04
+            test_preset: linux-debug-strict
+            release_preset: linux-release
+            artifact: linux-x86_64
+          - label: macOS
+            runner: macos-15
+            test_preset: macos-debug
+            release_preset: macos-release
+            artifact: macos-universal
+          - label: Windows
+            runner: windows-2022
+            test_preset: windows-debug
+            release_preset: windows-release
+            artifact: windows-x64
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: cmake --preset linux-debug
-      - run: cmake --build --preset linux-debug --parallel 3
-      - run: ctest --preset linux-debug --no-tests=error
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        if: runner.os == 'Windows'
+        with:
+          arch: amd64
+      - name: Configure Debug
+        run: cmake --preset ${{ matrix.test_preset }}
+      - name: Build Debug
+        run: cmake --build --preset ${{ matrix.test_preset }} --parallel 3
+      - name: Run unit smoke test
+        run: ctest --preset ${{ matrix.test_preset }} --no-tests=error
+      - name: Configure Release
+        run: cmake --preset ${{ matrix.release_preset }}
+      - name: Build Release
+        run: cmake --build --preset ${{ matrix.release_preset }} --parallel 3
+      - name: Stage installed library
+        run: cmake --install build/${{ matrix.release_preset }} --config Release --prefix out/sdk
+      - name: Configure downstream example
+        run: cmake -S tests/installed-consumer -B out/consumer -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=${{ github.workspace }}/out/sdk"
+      - name: Build downstream example
+        run: cmake --build out/consumer --parallel 3
+      - name: Verify installed library
+        run: ctest --test-dir out/consumer --output-on-failure --no-tests=error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: withland-core-sdk-${{ matrix.artifact }}
+          path: out/sdk/
+          if-no-files-found: error
+          retention-days: 7
+
+  required:
+    name: WithLand Core CI required
+    if: always()
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all platforms to pass
+        env:
+          MATRIX_RESULT: ${{ needs.build.result }}
+        run: test "$MATRIX_RESULT" = success
