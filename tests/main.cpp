@@ -18,6 +18,7 @@
 
 #include <withland/common/common.hpp>
 #include <withland/core/colonist.hpp>
+#include <withland/core/components/entityStates.hpp>
 
 int main() {
     std::cout << "[test] start\n";
@@ -28,6 +29,11 @@ int main() {
     }
     std::cout << col.GetName() << std::endl;
     std::cout << static_cast<int>(col.GetProfession()) << std::endl;
+    if (withland::components::male_names_colonist.empty() ||
+        withland::components::female_names_colonist.empty()) {
+        std::cerr << "Colonist name lists must be defined and nonempty.\n";
+        return 1;
+    }
     std::cout << "[test] ALL OK\n";
     return 0;
 }
