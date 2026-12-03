@@ -18,15 +18,16 @@
 
 #include <withland/common/common.hpp>
 #include <withland/core/colonist.hpp>
-#include <cassert>
 
 int main() {
     std::cout << "[test] start\n";
     withland::core::colonist col("Hero");
-    assert(col.GetName() == "Hero");
+    if (col.GetName() != "Hero") {
+        std::cerr << "Unexpected colonist name: " << col.GetName() << '\n';
+        return 1;
+    }
     std::cout << col.GetName() << std::endl;
     std::cout << static_cast<int>(col.GetProfession()) << std::endl;
     std::cout << "[test] ALL OK\n";
-    std::cin.get();
     return 0;
 }
